@@ -55,15 +55,19 @@ export async function POST(request: Request) {
   });
 
   try {
-    await mail.sendMail({
+    const receipt = await mail.sendMail({
       from: { name: "Portfolio contact", address: email },
       to: email,
       replyTo: { name, address: reply },
       subject: `Portfolio inquiry from ${name}`,
       text: `Name: ${name}\nEmail: ${reply}\n\n${message}`,
     });
+    if (!receipt.accepted.includes(email)) return error(502);
     return Response.json({ sent: true });
-  } catch {
+  } catch (cause) {
+    // Keep the visitor's message and SMTP credentials out of deployment logs.
+    const code = cause instanceof Error && "code" in cause ? cause.code : "UNKNOWN";
+    console.error("Contact email failed", code);
     return error(502);
   }
 }
