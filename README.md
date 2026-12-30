@@ -1,6 +1,6 @@
 # Muhammad Saadat | Full-Stack Web Developer
 
-A pre-rendered page built with the Next.js App Router, React, strict TypeScript and CSS. The contact form sends email through a server-side route. The rest of the page works without mail credentials.
+A pre-rendered page built with the Next.js App Router, React, strict TypeScript and CSS. The contact form uses FormSubmit directly from the browser.
 
 ## Run locally
 
@@ -15,11 +15,11 @@ Open [the local site](http://127.0.0.1:3000/). Stop the server with Ctrl+C befor
 
 ## Contact form delivery
 
-The server sends the visitor's name, email and message to [FormSubmit](https://formsubmit.co/documentation). FormSubmit emails the address exported as `email` in `src/data/portfolio.ts`, sets Reply-To to the visitor and retains submissions for 30 days. The application has no message database. No mail password or API key is required.
+The browser sends the visitor's name, email and message to [FormSubmit](https://formsubmit.co/documentation). FormSubmit emails the address exported as `email` in `src/data/portfolio.ts`, sets Reply-To to the visitor and retains submissions for 30 days. The application has no message database. No mail password or API key is required.
 
-The activated site is `https://muhammadsaadat.vercel.app/`. If the domain changes, update `portfolioUrl` in `src/app/api/contact/route.ts`. After changing the site or recipient, submit a test, confirm the new activation link in the destination inbox and check a second message. Local submissions also send real email unless the provider is mocked.
+The activated site is `https://muhammadsaadat.vercel.app/`. If the domain changes, update `_url` in `src/components/ContactForm.tsx`. After changing the site or recipient, submit a test, confirm the new activation link in the destination inbox and check a second message. Local submissions also send real email unless the provider is mocked.
 
-The contact route rejects invalid fields and limits attempts per server process. It checks the provider's success flag because an activation request can also return HTTP 200. If delivery fails, the form keeps the original text and offers an email draft. For multiple server instances, enable shared rate limiting at the host.
+The form checks required fields and a hidden honeypot before submitting. It checks the provider's success flag because an activation request can also return HTTP 200. If delivery fails, the form keeps the original text and offers an email draft. Spam filtering and rate limits are managed by FormSubmit.
 
 ## Check a production build
 
@@ -51,7 +51,7 @@ $stream.Dispose()
 - Edit `src/data/portfolio.ts` for the profile, degree dates, skills, employment dates and contact links. List the current role first. Its title and employer feed the introduction. Use `YYYY-MM` for employment dates and omit the end month for an ongoing role.
 - Keep the latest PDF at `public/Muhammad-Saadat-Resume.pdf`. Replace it with an unchanged copy using the same filename. All three actions share the path in the data file. Keep private handover material outside this directory and the app.
 - The phone number appears only in the downloadable PDF. The email address is visible on the site.
-- Edit `src/app/page.tsx` for section structure and `src/app/globals.css` for layout, colors and breakpoints. The laptop scene lives in `src/components/Workstation.tsx` and `src/components/workstation.css`. Test its pause button and reduced-motion mode. The contact handler lives in `src/app/api/contact/route.ts`. Metadata lives in `src/app/layout.tsx` and the monogram in `src/app/icon.svg`.
+- Edit `src/app/page.tsx` for section structure and `src/app/globals.css` for layout, colors and breakpoints. The laptop scene lives in `src/components/Workstation.tsx` and `src/components/workstation.css`. Test its pause button and reduced-motion mode. The contact handler lives in `src/components/ContactForm.tsx`. Metadata lives in `src/app/layout.tsx` and the monogram in `src/app/icon.svg`.
 - Run the production checks again after edits.
 
 ## Optional Vercel deployment
