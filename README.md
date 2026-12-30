@@ -15,13 +15,14 @@ Open [the local site](http://127.0.0.1:3000/). Stop the server with Ctrl+C befor
 
 ## Enable email delivery
 
-The Gmail address exported as `email` in `src/data/portfolio.ts` is both the authenticated sender and the recipient. The visitor's address is the Reply-To address. No message database is used.
+The server sends the visitor's name, email and message to Resend for delivery. The recipient is the address exported as `email` in `src/data/portfolio.ts`. The visitor's address is used for Reply-To. The application has no message database.
 
-1. Sign in to that account, enable [2-Step Verification](https://support.google.com/mail/answer/185833) and create a [Google App Password](https://myaccount.google.com/apppasswords) for this portfolio.
-2. In the app root, set `GMAIL_APP_PASSWORD=` in the private `.env.local` file, entering the generated value after the equals sign. Keep it out of Git and chat. Never use a regular Gmail password or a public environment variable.
-3. Restart the server. Submit a test inquiry and verify it arrives in the configured inbox. Use Reply to check the visitor address. On a hosted deployment, set the same private environment variable before deploying.
+1. Connect Resend to the `muhammadsaadat` Vercel project's Production environment. Confirm that the server-only `RESEND_API_KEY` variable exists. Keep secrets out of Git, chat and public environment variables. No Gmail password is needed.
+2. The default Resend test sender can only reach the Resend account owner's inbox. For production, [verify a sending domain](https://resend.com/docs/send-with-vercel-functions) and set `RESEND_FROM` to an address on that domain.
+3. Redeploy after changing environment settings. For local testing, use a private `.env.local` file and restart development. The page uses only a boolean at build time to choose between direct submission and composing a draft in the visitor's email app.
+4. Submit a test inquiry on the live URL, check that it arrives in the intended inbox, then verify the reply address. A successful API response confirms provider acceptance. Inbox placement requires a separate check.
 
-The route returns 503 if the secret is missing and 502 if Gmail fails. In either case the form preserves the visitor's text and displays a direct email link. An accepted submission means the mail server accepted it. Inbox placement depends on the mail provider. The route validates fields and limits attempts per server process. For multiple server instances, enable shared rate limiting at the host.
+The contact route rejects invalid fields, limits attempts per server process and returns 503 if the key is missing. If the provider rejects delivery, the form keeps the original text and offers an email draft. For multiple server instances, enable shared rate limiting at the host.
 
 ## Check a production build
 

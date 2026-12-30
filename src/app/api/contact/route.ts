@@ -1,4 +1,3 @@
-import { createTransport } from "nodemailer";
 import { email } from "@/data/portfolio";
 
 export const runtime = "nodejs";
@@ -40,34 +39,35 @@ export async function POST(request: Request) {
     return error(400);
   }
 
-  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
-  if (!pass) return error(503);
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return error(503);
   if (limited(request)) return error(429);
 
-  const mail = createTransport({
-    service: "gmail",
-    auth: { user: email, pass },
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 15000,
-    disableFileAccess: true,
-    disableUrlAccess: true,
-  });
-
   try {
-    const receipt = await mail.sendMail({
-      from: { name: "Portfolio contact", address: email },
-      to: email,
-      replyTo: { name, address: reply },
-      subject: `Portfolio inquiry from ${name}`,
-      text: `Name: ${name}\nEmail: ${reply}\n\n${message}`,
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM?.trim() || "Portfolio contact <onboarding@resend.dev>",
+        to: [email],
+        reply_to: reply,
+        subject: `Portfolio inquiry from ${name}`,
+        text: `Name: ${name}\nEmail: ${reply}\n\n${message}`,
+      }),
+      signal: AbortSignal.timeout(12000),
     });
-    if (!receipt.accepted.includes(email)) return error(502);
+    const receipt = await response.json().catch(() => null);
+    if (!response.ok || !receipt?.id) {
+      // Exclude visitor details, provider messages and credentials from logs.
+      console.error("Contact provider rejected request", response.status, receipt?.name);
+      return error(response.status === 429 ? 429 : 502);
+    }
     return Response.json({ sent: true });
-  } catch (cause) {
-    // Keep the visitor's message and SMTP credentials out of deployment logs.
-    const code = cause instanceof Error && "code" in cause ? cause.code : "UNKNOWN";
-    console.error("Contact email failed", code);
+  } catch {
+    console.error("Contact provider unavailable");
     return error(502);
   }
 }
