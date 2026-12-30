@@ -2,6 +2,9 @@ import { email } from "@/data/portfolio";
 
 export const runtime = "nodejs";
 
+// FormSubmit activates each site separately. Keep its identity and recipient fixed.
+const portfolioUrl = "https://muhammadsaadat.vercel.app/";
+
 // Per-process throttling for a small portfolio. The destination stays server-side.
 const attempts = new Map<string, { count: number; expires: number }>();
 
@@ -39,30 +42,31 @@ export async function POST(request: Request) {
     return error(400);
   }
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) return error(503);
   if (limited(request)) return error(429);
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetch(`https://formsubmit.co/ajax/${email}`, {
       method: "POST",
+      redirect: "error",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json",
         "Content-Type": "application/json",
+        Origin: new URL(portfolioUrl).origin,
+        Referer: portfolioUrl,
       },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM?.trim() || "Portfolio contact <onboarding@resend.dev>",
-        to: [email],
-        reply_to: reply,
-        subject: `Portfolio inquiry from ${name}`,
-        text: `Name: ${name}\nEmail: ${reply}\n\n${message}`,
+        name,
+        email: reply,
+        message,
+        _url: portfolioUrl,
+        _subject: `Portfolio inquiry from ${name}`,
       }),
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(20000),
     });
     const receipt = await response.json().catch(() => null);
-    if (!response.ok || !receipt?.id) {
-      // Exclude visitor details, provider messages and credentials from logs.
-      console.error("Contact provider rejected request", response.status, receipt?.name);
+    // Activation requests and rejected submissions can also return HTTP 200.
+    if (!response.ok || (receipt?.success !== true && receipt?.success !== "true")) {
+      console.error("Contact provider rejected request", response.status);
       return error(response.status === 429 ? 429 : 502);
     }
     return Response.json({ sent: true });

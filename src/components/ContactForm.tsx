@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { email } from "@/data/portfolio";
 import { Icon } from "./Icon";
 
-export function ContactForm({ directDelivery }: { directDelivery: boolean }) {
-  const [status, setStatus] = useState<"idle" | "pending" | "sent" | "failed" | "invalid" | "limited" | "draft">("idle");
+export function ContactForm() {
+  const [status, setStatus] = useState<"idle" | "pending" | "sent" | "failed" | "invalid" | "limited">("idle");
   const [draft, setDraft] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -21,11 +21,6 @@ export function ContactForm({ directDelivery }: { directDelivery: boolean }) {
     const body = encodeURIComponent(`Name: ${name}\nEmail: ${data.email}\n\n${message}`);
     const link = `mailto:${email}?subject=${subject}&body=${body}`;
     setDraft(link);
-    if (!directDelivery) {
-      setStatus("draft");
-      window.location.href = link;
-      return;
-    }
     setStatus("pending");
     try {
       const result = await fetch("/api/contact", {
@@ -61,15 +56,14 @@ export function ContactForm({ directDelivery }: { directDelivery: boolean }) {
       <label>Message
         <textarea name="message" placeholder="What would you like to ask?" rows={5} readOnly={status === "pending"} required maxLength={3000} />
       </label>
-      {!directDelivery && (
-        <p className="draft-note">This opens a draft in your email app. Press Send there to reach me.</p>
-      )}
+      <p className="delivery-note">
+        <a href="https://formsubmit.co/documentation" target="_blank" rel="noopener noreferrer">FormSubmit</a> emails me your details and keeps a copy for 30 days.
+      </p>
       <button className="button primary" disabled={status === "pending"} type="submit">
-        {status === "pending" ? "Sending…" : directDelivery ? "Send message" : "Open email app"}
-        <Icon name={directDelivery ? "send" : "mail"} />
+        {status === "pending" ? "Sending…" : "Send message"}
+        <Icon name="send" />
       </button>
-      <p role="status" className={status === "sent" || status === "draft" ? "" : "error"}>
-        {status === "draft" && <>If your email app didn’t open, copy your message and email <a href={draft}>{email}</a>.</>}
+      <p role="status" className={status === "sent" ? "" : "error"}>
         {status === "sent" && "Thanks! Your message has been sent."}
         {status === "invalid" && "Please check your name, email address and message."}
         {status === "limited" && "Too many messages. Please try again in 10 minutes."}

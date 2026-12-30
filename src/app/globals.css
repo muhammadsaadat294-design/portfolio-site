@@ -162,7 +162,7 @@ input, textarea {
 textarea { resize: vertical; }
 ::placeholder { color: #97a0bd; }
 form .button:disabled { cursor: wait; opacity: .8; }
-form .draft-note { margin-bottom: 1rem; font-size: .95rem; }
+form .delivery-note { margin-bottom: 1rem; font-size: .95rem; }
 form p[role="status"]:not(:empty) { margin-top: 1rem; color: var(--cyan); }
 form p.error { color: #ffb5cd; }
 form p a { text-decoration: underline; }

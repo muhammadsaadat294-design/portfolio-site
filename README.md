@@ -13,16 +13,13 @@ npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
 
 Open [the local site](http://127.0.0.1:3000/). Stop the server with Ctrl+C before starting another one on the same port. On macOS or Linux use `npm` in place of `npm.cmd`.
 
-## Enable email delivery
+## Contact form delivery
 
-The server sends the visitor's name, email and message to Resend for delivery. The recipient is the address exported as `email` in `src/data/portfolio.ts`. The visitor's address is used for Reply-To. The application has no message database.
+The server sends the visitor's name, email and message to [FormSubmit](https://formsubmit.co/documentation). FormSubmit emails the address exported as `email` in `src/data/portfolio.ts`, sets Reply-To to the visitor and retains submissions for 30 days. The application has no message database. No mail password or API key is required.
 
-1. Connect Resend to the `muhammadsaadat` Vercel project's Production environment. Confirm that the server-only `RESEND_API_KEY` variable exists. Keep secrets out of Git, chat and public environment variables. No Gmail password is needed.
-2. The default Resend test sender can only reach the Resend account owner's inbox. For production, [verify a sending domain](https://resend.com/docs/send-with-vercel-functions) and set `RESEND_FROM` to an address on that domain.
-3. Redeploy after changing environment settings. For local testing, use a private `.env.local` file and restart development. The page uses only a boolean at build time to choose between direct submission and composing a draft in the visitor's email app.
-4. Submit a test inquiry on the live URL, check that it arrives in the intended inbox, then verify the reply address. A successful API response confirms provider acceptance. Inbox placement requires a separate check.
+The activated site is `https://muhammadsaadat.vercel.app/`. If the domain changes, update `portfolioUrl` in `src/app/api/contact/route.ts`. After changing the site or recipient, submit a test, confirm the new activation link in the destination inbox and check a second message. Local submissions also send real email unless the provider is mocked.
 
-The contact route rejects invalid fields, limits attempts per server process and returns 503 if the key is missing. If the provider rejects delivery, the form keeps the original text and offers an email draft. For multiple server instances, enable shared rate limiting at the host.
+The contact route rejects invalid fields and limits attempts per server process. It checks the provider's success flag because an activation request can also return HTTP 200. If delivery fails, the form keeps the original text and offers an email draft. For multiple server instances, enable shared rate limiting at the host.
 
 ## Check a production build
 

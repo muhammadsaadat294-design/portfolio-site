@@ -90,7 +90,7 @@ function Contact() {
         })}
       </address>
       </div>
-      <ContactForm directDelivery={Boolean(process.env.RESEND_API_KEY?.trim())} />
+      <ContactForm />
     </section>
   );
 }
